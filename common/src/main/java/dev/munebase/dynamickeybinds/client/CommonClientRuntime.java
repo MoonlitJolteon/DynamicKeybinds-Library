@@ -52,14 +52,15 @@ public final class CommonClientRuntime {
         }
 
         for (KeyMapping keyBinding : registry.getAllDynamicKeys()) {
+            var action = registry.getKeyBindAction(keyBinding);
+            if (action.isEmpty()) {
+                continue; // no action: the mod that registered this key reads its clicks itself
+            }
             while (keyBinding.consumeClick()) {
-                var action = registry.getKeyBindAction(keyBinding);
-                if (action.isPresent()) {
-                    DynamicKeybindActionRegistry.dispatch(
-                        action.get().actionID(),
-                        action.get().data()
-                    );
-                }
+                DynamicKeybindActionRegistry.dispatch(
+                    action.get().actionID(),
+                    action.get().data()
+                );
             }
         }
     }
